@@ -1,0 +1,6 @@
+# the signing key never goes in the repo: keep your copy safe (it's in the blindspot.zip you downloaded)
+android/*.keystore
+android/build/
+*.idsig
+node_modules/
+.DS_Store
