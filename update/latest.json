@@ -1,0 +1,117 @@
+{
+ "version": 7,
+ "notes": "Gala's kitchen radio, your name on the bakery, and updates that arrive by themselves.",
+ "minNative": 1,
+ "apk": "https://github.com/paimaxx/blindspot/raw/main/download/BlindSpot.apk",
+ "base": "https://raw.githubusercontent.com/paimaxx/blindspot/99e09e546a2dd2227b2cda164797b67cd726359a/",
+ "files": {
+  "index.html": [
+   "9cb5eba9edbde9a3b9c44e53a28748f004465663bed65d62ef17b4423cd49f27",
+   25972
+  ],
+  "manifest.webmanifest": [
+   "c583cac791a34d60a532c4fa027231c26b941bd68dd3a321e852ad7cdb8ae356",
+   519
+  ],
+  "version.json": [
+   "30790867f3d4c029382e99fdbf4e5fab6b7b3c7565899a56d2d204c82d128c3e",
+   115
+  ],
+  "js/bakery.js": [
+   "4b97f0c13de1e1106db1c17b2a9378c678bae0e40f9d6af4ab1850659b661a7b",
+   34031
+  ],
+  "js/game.js": [
+   "43732cb638c7012315b629a974a54d07e75e79465ff6a6c55e4d2a578a16ddb0",
+   42622
+  ],
+  "js/juice.js": [
+   "9cbea7f8458ab458024e0e38c58961d7a4dd960c6188b4aef0b19955b051207c",
+   9032
+  ],
+  "js/music.js": [
+   "08ebe9490a9cc43f56bd77f80de47174717e3fa0f2bbb4fd4ee7eebefc1d93a7",
+   16423
+  ],
+  "js/puzzle.js": [
+   "182cd1708b43ed78278b8da117b721a776ca314bb2887cc4e69cc7c6204f88d2",
+   22874
+  ],
+  "js/sfx.js": [
+   "0915a27de10a6790898203f4e364f8834138c0d5e7b84666bf10bc70555cdafd",
+   4024
+  ],
+  "js/stats.js": [
+   "d6b221649efffe2418c43ea682ce4a3d7dc2e391eeea64bf5e1021ceb0827fdb",
+   2187
+  ],
+  "assets/fruit.glb": [
+   "396ca284a432944d712c364f72667b411da2b627a4a033565f04e37d03f4c9b9",
+   940620
+  ],
+  "assets/icon-192.png": [
+   "06611b629dead0f91728697b1302a3e5184702a64202b64a3f65d8e74c5f2c10",
+   33193
+  ],
+  "assets/icon-512.png": [
+   "de9840a132398c4d9ce1d3fb55885916db4b4e4ab60ee57a067705c70f1d2434",
+   329250
+  ],
+  "assets/thumb.jpg": [
+   "7f98f87774a9508aa2f65eb28d854d228e7019dda2c734126ecd59d7db6b9fbe",
+   135590
+  ],
+  "vendor/three/build/three.core.js": [
+   "04750c60541ce68acf84ea72bdaea4b2dc7696b0501d36faeaa9d1d0cc63ba78",
+   395915
+  ],
+  "vendor/three/build/three.module.js": [
+   "421d3269659f1aaaeb3d49974373f896c9287b05948635ae9b286f100e4e5ac3",
+   376429
+  ],
+  "vendor/three/examples/jsm/environments/RoomEnvironment.js": [
+   "55f466192cc84298755a424c5e040345006b2ee1455589b3b54126c2ea4123f4",
+   4960
+  ],
+  "vendor/three/examples/jsm/loaders/GLTFLoader.js": [
+   "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+   119861
+  ],
+  "vendor/three/examples/jsm/utils/BufferGeometryUtils.js": [
+   "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7",
+   39153
+  ],
+  "vendor/three/examples/jsm/utils/SkeletonUtils.js": [
+   "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+   11535
+  ],
+  "fonts/dm-sans-latin-400-normal.woff2": [
+   "4ab51eb2cd7305d177187908d6397474d4520663f6c6e572feb0a64f4fa80006",
+   14200
+  ],
+  "fonts/dm-sans-latin-500-normal.woff2": [
+   "19bf1984956517c35c2bd35b6cdedac12a21d6fcd3596c614ecdfb88b648909d",
+   14304
+  ],
+  "fonts/dm-sans-latin-700-normal.woff2": [
+   "35c5efa0e5daa52ee5c6500f5be354bf751fb65c4e49e1d6806c6eb5883e8fe9",
+   14348
+  ],
+  "fonts/fonts.css": [
+   "2d5b3d36d358845055b0b4ad6e4cc63310defb2cdab24818f60ac70f0c9f48aa",
+   942
+  ],
+  "fonts/unbounded-latin-500-normal.woff2": [
+   "be65bb9b1a340d1647024392fe3fbf3c21e595eda0395da3138932a01e6a183a",
+   20740
+  ],
+  "fonts/unbounded-latin-700-normal.woff2": [
+   "477fa23002517a32f232316d859e7b672a044f20073babec8ed3dbcfdb8e041a",
+   21092
+  ],
+  "fonts/unbounded-latin-800-normal.woff2": [
+   "fe6d4ea7ed9647abf1e100a703786338d7898d56d0bedcdfdbc325e8fb02c834",
+   21828
+  ]
+ }
+}
