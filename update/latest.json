@@ -1,29 +1,31 @@
 {
- "version": 8,
- "notes": "The bag now fits neatly above the menu on every phone shape.",
+ "version": 9,
+ "notes": "Ready for iPhone: sound on the first tap, a share sheet for results, and a home-screen tip.",
  "minNative": 1,
  "apk": "https://github.com/paimaxx/blindspot/raw/main/download/BlindSpot.apk",
- "base": "https://raw.githubusercontent.com/paimaxx/blindspot/225e1ed6603a49579c529f1f732500b94e39a7a8/",
+ "minNativeIOS": 1,
+ "ios": "https://github.com/paimaxx/blindspot#iphone",
+ "base": "https://raw.githubusercontent.com/paimaxx/blindspot/6f74274f18acf12c0be127d2363db19775d88b73/",
  "files": {
   "index.html": [
-   "9cb5eba9edbde9a3b9c44e53a28748f004465663bed65d62ef17b4423cd49f27",
-   25972
+   "dca43d8f24bb5ff29469d46f3de47047c5f0e43be28d4afb16105f042278c3dd",
+   26222
   ],
   "manifest.webmanifest": [
    "c583cac791a34d60a532c4fa027231c26b941bd68dd3a321e852ad7cdb8ae356",
    519
   ],
   "version.json": [
-   "14e4053e6b2e1f9982454f4e28515caad5c4da5cf2eae09c7f61f1061bfa8559",
-   90
+   "6d4b35cc2e3ae745006195be41a2e8e4eb9155ea710ae4a895b8d1cbecd05280",
+   121
   ],
   "js/bakery.js": [
    "4b97f0c13de1e1106db1c17b2a9378c678bae0e40f9d6af4ab1850659b661a7b",
    34031
   ],
   "js/game.js": [
-   "2147f04d7eb51e87410216718aff4938b4cb2fa59477740ca95cf77ff0a73e85",
-   43051
+   "8fe07347ad8b9ba3d89a79e58eaec6f92cd5e72a582d4741d0b5712e978f070b",
+   44774
   ],
   "js/juice.js": [
    "9cbea7f8458ab458024e0e38c58961d7a4dd960c6188b4aef0b19955b051207c",
