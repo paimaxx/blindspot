@@ -1,5 +1,5 @@
 // Offline cache so the installed Android app opens without a connection. Bump VERSION on every release.
-const VERSION = 'blindspot-v8';
+const VERSION = 'blindspot-v9';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'js/game.js', 'js/puzzle.js', 'js/stats.js', 'js/sfx.js', 'js/juice.js', 'js/bakery.js', 'js/music.js', 'version.json',
   'vendor/three/build/three.module.js', 'vendor/three/build/three.core.js',
   'vendor/three/examples/jsm/loaders/GLTFLoader.js', 'vendor/three/examples/jsm/utils/BufferGeometryUtils.js',

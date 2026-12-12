@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makePuzzle, LEVELS, todayKey, rng, hashStr, apply } from './puzzle.js';
 import * as Stats from './stats.js';
-import { sfx, unlock, setMuted, isMuted, buzz } from './sfx.js';
+import { sfx, unlock, setMuted, isMuted, buzz, audio } from './sfx.js';
 import * as J from './juice.js';
 import * as Bk from './bakery.js';
 import * as M from './music.js';
@@ -296,14 +296,23 @@ window.BS_UPDATE = u => { upd = u; if (body.classList.contains('title')) updCard
 function updCard() {
   if (!upd && window.BlindSpotApp && BlindSpotApp.update) { try { const j = BlindSpotApp.update(); if (j) upd = JSON.parse(j); } catch { /* none */ } }
   const el = $('#update');
-  if (!upd) { el.innerHTML = ''; return; }
+  if (!upd) { el.innerHTML = ''; refit(); return; }
   el.innerHTML = `<div class="upd-card"><span class="upd-box" aria-hidden="true">📦</span><div><b>${upd.needsApp ? 'A new Blind Spot app is out' : `Fresh delivery: v${esc(upd.version)}`}</b>
     <small>${esc(upd.notes || (upd.needsApp ? 'Get it to keep getting new bags.' : 'New from the kitchen.'))}</small></div>
     <button class="upd-go" id="upd-go">${upd.needsApp ? 'Get it' : 'Open it'}</button></div>`;
+  refit();
   $('#upd-go').onclick = () => {
     sfx.key();
     if (upd.needsApp) BlindSpotApp.openUrl(upd.apk); else { toast('Unpacking the delivery…'); BlindSpotApp.applyUpdate(); }
   };
+}
+const refit = () => { if (bag) frame(); };       // a card above the menu moves the free space: re-place the bag
+// iPhone Safari has no install button: say once how to put the game on the Home Screen (full screen, offline)
+const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function homeHint() {
+  if (!IOS || window.BlindSpotApp || navigator.standalone || matchMedia('(display-mode: standalone)').matches || store.get('homeHint', 0)) return '';
+  if (!Object.keys(prof.stars || {}).length) return '';                    // after their first bag, not over the welcome
+  return `📲 Share → <b>Add to Home Screen</b> for full screen <button class="link" id="hint-ok">OK</button>`;
 }
 // once per version: after an update lands, say what's new
 let arrivedChecked = false;
@@ -339,6 +348,8 @@ function showTitle() {
   $('#bk-card').onclick = () => { unlock(); sfx.key(); Bk.pieReady() ? Bk.pieNight(showTitle) : Bk.openBakery(showTitle); };
   const dres = r[todayKey()];
   $('#daily-note').textContent = dres ? `Today's bag: ${dres.ok ? 'passed' : 'it got you'}. A new one lands at midnight.` : 'A new bag every day.';
+  const hint = homeHint();                       // iPhone Safari, once: how to install (in the footer, so the menu never grows)
+  if (hint) { const n = $('#daily-note'), was = n.textContent; n.innerHTML = hint; $('#hint-ok').onclick = () => { sfx.key(); store.set('homeHint', 1); n.textContent = was; }; }
   if (!demo) demo = makePuzzle('DEMO');
   frameFit = 2.3; setBag(demo); mode = 'demo';
 }
@@ -370,9 +381,14 @@ $('#music').addEventListener('click', () => {
 const musicIcon = () => { $('#music').classList.toggle('off', !M.isOn()); $('#music').setAttribute('aria-label', M.isOn() ? 'Music on' : 'Music off'); };
 M.setOn(store.get('music', true)); musicIcon();
 // music starts with the first tap anywhere (browsers need one); the Android app may start it straight away
-const firstTap = () => { unlock(); M.start(); };
-document.addEventListener('pointerdown', firstTap, { once: true, capture: true });
-document.addEventListener('keydown', firstTap, { once: true, capture: true });
+// iPhones only let sound start inside a real tap (touchend/click, not always pointerdown): keep trying until it runs
+const UNLOCK = ['pointerdown', 'touchend', 'click', 'keydown'];
+const firstTap = () => {
+  unlock(); M.start();
+  const a = audio(); if (a && a.state === 'running') UNLOCK.forEach(t => document.removeEventListener(t, firstTap, true));
+};
+UNLOCK.forEach(t => document.addEventListener(t, firstTap, true));
+try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* not Safari */ }   // follow the silent switch, mix with the player's own music
 if (window.BlindSpotApp) firstTap();
 
 // ------------------------------------------------------------------ brief: says as little as possible
@@ -587,14 +603,15 @@ function reveal() {
     ${Bk.basketNote(basket)}
     <ul class="answers">${qs.map((q, i) => `<li class="${marks[i] ? 'r' : 'w'}"><span>${esc(q.text)}</span><b>${marks[i] ? 'Right' : `You: ${esc(fmt(q, A[q.id]))} · Answer: ${esc(q.type === 'tap' ? 'gold tag in the replay' : fmt(q, q.truth))}`}</b></li>`).join('')}</ul>
     ${tricks.length ? `<details class="how"><summary>How it got you</summary><ul class="tricks">${tricks.map(([h, t]) => `<li><b>${esc(h)}</b><span>${esc(t)}</span></li>`).join('')}</ul></details>` : ''}
-    <div class="row2" style="margin-top:14px"><button class="ghost-btn" id="share">${window.BlindSpotApp ? 'Share result' : 'Copy result'}</button><button class="ghost-btn" id="menu">Menu</button></div>
+    <div class="row2" style="margin-top:14px"><button class="ghost-btn" id="share">${window.BlindSpotApp || (navigator.share && matchMedia('(pointer: coarse)').matches) ? 'Share result' : 'Copy result'}</button><button class="ghost-btn" id="menu">Menu</button></div>
     <button class="cta pulse" id="next">${pie ? 'Pie Night 🥧' : key[0] !== 'L' ? 'Done' : last ? 'Your score' : ok ? 'Next bag' : 'Get revenge: next bag'}</button>`, 'sheet split reveal');
   $('#menu').onclick = showTitle;
   const onward = () => key[0] !== 'L' ? showTitle() : last ? summary() : brief('L' + (idx + 1));
   $('#next').onclick = () => pie ? (mode = 'none', Bk.pieNight(onward)) : onward();
   $('#share').onclick = async () => {
     const text = `Blind Spot · ${labelFor(key)}${prof.name ? ` · ${prof.name}` : ''}\n${marks.map(m => m ? '🟩' : '🟥').join('')} ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} ${gained} pts\nOne look. Count the apples.`;
-    if (window.BlindSpotApp) { BlindSpotApp.share(text); return; }   // the Android app: native share sheet
+    if (window.BlindSpotApp) { BlindSpotApp.share(text); return; }   // the Android and iPhone apps: native share sheet
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Copy is blocked here.'); }
   };
   // the payoff, in order: stars pop, points count up, the rank bar fills (and maybe ranks up)

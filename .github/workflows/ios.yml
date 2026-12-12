@@ -1,0 +1,60 @@
+# Checks the iPhone app on a Mac at every push that touches it: the update engine's tests (against a local server and
+# the real feed), an unsigned build, and a launch in the iPhone simulator that must reach the title screen.
+name: iPhone app
+on:
+  push:
+    paths: [ 'ios/**', 'js/**', 'index.html', 'version.json', '.github/workflows/ios.yml' ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: xcodebuild -version && swift --version && plutil -lint ios/Info.plist ios/BlindSpot.xcodeproj/project.pbxproj
+
+      - name: Update engine tests
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/served && cd /tmp/served && (python3 -m http.server 8799 >/dev/null 2>&1 &) && cd - && sleep 1
+          swiftc -O ios/BlindSpot/Updater.swift ios/tests/main.swift -o /tmp/ota
+          /tmp/ota /tmp/served 8799 live | tee /tmp/ota.txt
+          echo "::notice title=Update engine::$(tail -1 /tmp/ota.txt)"
+
+      - name: Build (simulator, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/BlindSpot.xcodeproj -scheme BlindSpot -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee /tmp/build.txt | grep -E "error:|warning:|BUILD|Blind Spot game" || true
+          grep -q "BUILD SUCCEEDED" /tmp/build.txt || { grep -E "error:" /tmp/build.txt | head -20 | while read -r l; do echo "::error title=Build::$l"; done; exit 1; }
+          ls /tmp/dd/Build/Products/Debug-iphonesimulator/BlindSpot.app/www
+
+      - name: Play it in the simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          rts = sorted((k for k in d if 'iOS' in k), key=lambda k: [int(x) for x in k.split('iOS-')[1].split('-')], reverse=True)
+          print(next(x['udid'] for k in rts for x in d[k] if x['name'].startswith('iPhone')))")
+          echo "simulator $UDID"
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/BlindSpot.app
+          xcrun simctl launch "$UDID" com.paimaxx.blindspot
+          sleep 45
+          xcrun simctl io "$UDID" screenshot /tmp/blindspot-sim.png
+          xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "BlindSpot"' 2>/dev/null | grep "BlindSpot" > /tmp/app.txt || true
+          cat /tmp/app.txt | tail -40
+          grep "JS " /tmp/app.txt | head -10 | while read -r l; do echo "::warning title=Game script::$l"; done
+          if grep -q "reached the title screen" /tmp/app.txt; then echo "::notice title=Simulator::$(grep -o 'game v[0-9]* reached the title screen' /tmp/app.txt | tail -1)"; else echo "::error title=Simulator::the game did not reach its title screen"; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-simulator
+          path: /tmp/blindspot-sim.png
+          if-no-files-found: ignore

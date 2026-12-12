@@ -200,6 +200,38 @@ You only need a new APK when the Java side changes; game changes go out as updat
 **The key:** `blindspot-release.keystore` (alias and both passwords: `blindspot`) signs the sideload APK only, so
 new APKs install over each other. The Play Store build has its own key (below).
 
+## iPhone
+
+**Play in Safari (no install, any iPhone on iOS 16.4+):** open https://paimaxx.github.io/blindspot (GitHub Pages
+must be on: Settings → Pages → Deploy from branch `main`, folder `/`). Tap **Share → Add to Home Screen**: it gets its
+own icon, opens full screen and works offline. The game says this once, in the menu's footer.
+
+**The app (`ios/`):** the same game in a full-screen WKWebView, like the Android app: files served from inside the app on
+`blindspot://game/`, the same update feed and updater (`ios/BlindSpot/Updater.swift`, a port of `Updater.java`),
+Taptic Engine haptics for the game's vibrations, the iPhone share sheet, music that follows the silent switch and plays
+over your own music. Bundle id `com.paimaxx.blindspot`, iPhone, portrait, iOS 16.4+.
+
+**Put it on your iPhone with a free Apple ID (needs a Mac with Xcode 16 or later):**
+1. Xcode → Settings → Accounts → **+** → Apple ID: sign in. That makes a free "Personal Team".
+2. Open `ios/BlindSpot.xcodeproj`. Click **BlindSpot** (blue icon, top left) → target **BlindSpot** → **Signing &
+   Capabilities** → Team: your Personal Team. If Xcode says the bundle id is taken, change it (e.g.
+   `com.yourname.blindspot`).
+3. Plug in the iPhone, unlock it, tap **Trust**. On the iPhone: Settings → Privacy & Security → **Developer Mode** → on
+   (it restarts).
+4. In Xcode pick your iPhone at the top, press **▶ Run**. The first time, the iPhone refuses to open it: Settings →
+   General → **VPN & Device Management** → your Apple ID → **Trust**. Run again.
+5. With a free Apple ID the app stops opening after **7 days**: plug in and press ▶ again (progress is kept). The paid
+   Apple Developer Program ($99/year) removes that limit and is what the App Store and TestFlight need.
+
+The build copies the game from the top of this repo into the app (build phase "Copy the game"), so there is one copy of
+the game for web, Android and iPhone. Game updates published with `tools/publish-update.sh` reach the iPhone app too.
+When the Swift side changes in a way the game needs, bump `GameViewController.native` and `"minNativeIOS"` in
+`version.json` (Android's `minNative` is separate).
+
+**CI:** `.github/workflows/ios.yml` runs on GitHub's Macs at each push that touches the app or the game: the updater
+tests (local server and the live feed), an unsigned build, and a launch in the iPhone simulator that must reach the
+title screen. Script errors in the game show up as warnings on the run.
+
 ## Google Play build (`com.paimaxx.blindspot`)
 
 ```

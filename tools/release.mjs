@@ -29,6 +29,8 @@ const feed = {
   notes: v.notes || '',
   minNative: v.minNative || 1,          // bump (and ship a new APK) only when the Java side changes
   apk: v.apk || 'https://github.com/paimaxx/blindspot/raw/main/download/BlindSpot.apk',
+  minNativeIOS: v.minNativeIOS || 1,    // the iPhone app's own: bump (and ship a new app) only when the Swift side changes
+  ios: v.ios || 'https://github.com/paimaxx/blindspot#iphone',
   base,
   files,
 };
