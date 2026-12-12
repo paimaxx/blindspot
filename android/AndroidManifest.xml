@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One manifest, two builds: the sideload APK (app.blindspot.game) and the Play Store bundle, which build-apk.sh
+     renames to com.paimaxx.blindspot. The activity name is written out in full so the rename can't break it. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="app.blindspot.game" android:versionCode="7" android:versionName="7.0">
-  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+    package="app.blindspot.game" android:versionCode="8" android:versionName="7.1">
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36" />
   <uses-permission android:name="android.permission.VIBRATE" />
-  <!-- nothing is fetched online; without it WebView blocks all https loads, even the in-app ones -->
+  <!-- game updates; WebView also needs it for its in-app https loads -->
   <uses-permission android:name="android.permission.INTERNET" />
   <application android:label="Blind Spot" android:icon="@mipmap/ic_launcher" android:allowBackup="true"
-      android:hardwareAccelerated="true" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
-    <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="userPortrait"
+      android:hardwareAccelerated="true" android:enableOnBackInvokedCallback="true"
+      android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <activity android:name="app.blindspot.game.MainActivity" android:exported="true" android:screenOrientation="userPortrait"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />

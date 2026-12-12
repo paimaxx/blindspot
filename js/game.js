@@ -38,10 +38,18 @@ function frame() {
   const w = wrap.clientWidth, h = wrap.clientHeight, cy = (pz.top + pz.bottom) / 2;
   const hh = (pz.top - pz.bottom) / 2 + 0.7, hw = Math.max(...pz.fruit.map(f => Math.hypot(f.pos[0], f.pos[2]) + f.r)) + 0.35;
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const d = Math.max(hh / tan, hw / (tan * (w / h))) * frameFit * (body.classList.contains('title') && w > h ? 1.25 : 1);
+  const title = body.classList.contains('title');
+  let d = Math.max(hh / tan, hw / (tan * (w / h))) * frameFit * (title && w > h ? 1.25 : 1), lift = h * (h > w * 0.9 ? 0.17 : 0.22);
+  if (title && w < h) {
+    // portrait title: fit the bag into the real free space between the tagline and the menu, whatever the phone's shape
+    const top = $('#tagline').getBoundingClientRect().bottom + 6, bot = $('#title .menu').getBoundingClientRect().top - 6;
+    const gap = Math.max(bot - top, h * 0.18);
+    d = Math.max(hh / (tan * gap / h), hw / (tan * (w / h) * 0.8), d * 0.8);
+    lift = h / 2 - (top + bot) / 2;
+  }
   camera.position.set(0, cy, d); camera.lookAt(0, cy, 0); lightTarget.position.set(0, cy, 0);
-  // on the title the menu fills the lower half: lift the bag into the upper part of the screen
-  if (body.classList.contains('title')) camera.setViewOffset(w, h, 0, h * (h > w * 0.9 ? 0.17 : 0.22), w, h); else camera.clearViewOffset();
+  // on the title the menu fills the lower half: lift the bag into the space above it
+  if (title) camera.setViewOffset(w, h, 0, lift, w, h); else camera.clearViewOffset();
 }
 function resize() {
   const w = wrap.clientWidth, h = wrap.clientHeight;

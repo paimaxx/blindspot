@@ -189,7 +189,7 @@ It uses the internet only to check for game updates (and WebView needs the INTER
 **Rebuild after changing the game** (no Gradle, no Android Studio; Java 17+ and the Android SDK command-line tools):
 
 ```
-sdkmanager "build-tools;36.0.0" "platforms;android-35"
+sdkmanager "build-tools;36.0.0" "platforms;android-36"
 ANDROID_SDK=/path/to/sdk ./android/build-apk.sh      # -> download/BlindSpot.apk
 ```
 
@@ -197,11 +197,35 @@ It copies the game into the APK, compiles `MainActivity.java` and `Updater.java`
 You only need a new APK when the Java side changes; game changes go out as updates. Bump `versionCode` in
 `AndroidManifest.xml` for each new APK.
 
-**The key:** `blindspot-release.keystore` (alias and both passwords: `blindspot`) is a test key so updates install over
-each other. Before a Play Store release make your own key (`keytool -genkeypair -v -keystore my.keystore -alias blindspot
--keyalg RSA -keysize 2048 -validity 10000`), keep it private, and change the `--ks`/passwords in `build-apk.sh`.
-For the Play Store you upload an AAB, not an APK: the same WebView app can be packed with Gradle or with
-[Bubblewrap](https://github.com/GoogleChromeLabs/bubblewrap) once the game has a web home.
+**The key:** `blindspot-release.keystore` (alias and both passwords: `blindspot`) signs the sideload APK only, so
+new APKs install over each other. The Play Store build has its own key (below).
+
+## Google Play build (`com.paimaxx.blindspot`)
+
+```
+ANDROID_SDK=/path/to/sdk BUNDLETOOL="java -jar bundletool-all.jar" ./android/build-apk.sh play   # -> android/out/BlindSpot-play.aab
+```
+
+Same game, same Java, packaged as an Android App Bundle under the package `com.paimaxx.blindspot` (the sideload APK
+stays `app.blindspot.game`, so both can sit on one phone). The Play build knows where it came from: when a game
+update needs new native code it sends players to the Play Store page instead of the APK download.
+
+- **Upload key:** `android/blindspot-upload.keystore`, made on the first `play` build with a random password in
+  `android/upload-key.properties`. Neither is in this repo (`.gitignore`). Back them up: losing them means asking
+  Google for an upload-key reset. Play App Signing holds the real app-signing key.
+- **Each Play release:** bump `versionCode` (and `versionName`) in `AndroidManifest.xml`, rebuild, upload the AAB.
+- **Game updates still work in the Play build.** Play's policy forbids downloading executable native code, but
+  explicitly allows JavaScript running in a WebView, which is all the update feed carries.
+- Targets API 36 (Android 16): predictive back through `OnBackInvokedCallback`, edge-to-edge with notch padding.
+- Store listing, privacy answers and graphics: `store/LISTING.md`, `PRIVACY.md`, `store/`.
+
+**Getting it live (personal developer account):**
+1. play.google.com/console: one-off $25 fee and an identity check.
+2. Create app → "Blind Spot: Count the Apples", Game, Free. Fill in App content from `store/LISTING.md`.
+3. Testing → Closed testing → create a track, upload `BlindSpot-play.aab`, add at least 12 testers (an email
+   list or a Google Group) and send them the opt-in link.
+4. Keep at least 12 of them opted in for 14 days in a row, then apply for production access from the Dashboard.
+5. After approval: Production → create release with the same AAB (or a newer versionCode) → review (a few days).
 
 ## World stats (Supabase) — paused in v2
 

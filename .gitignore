@@ -4,3 +4,6 @@ android/build/
 *.idsig
 node_modules/
 .DS_Store
+android/out/
+android/upload-key.properties
+android/bundletool*.jar

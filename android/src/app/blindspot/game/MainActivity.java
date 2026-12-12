@@ -9,7 +9,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.DisplayCutout;
 import android.view.View;
+import android.widget.FrameLayout;
+import android.window.OnBackInvokedDispatcher;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -35,9 +38,13 @@ import java.util.Map;
 public class MainActivity extends Activity {
   // A https origin (not file://) so ES modules, the import map and localStorage behave as on the web.
   static final String HOST = "appassets.androidplatform.net", START = "https://" + HOST + "/index.html";
-  static final int NATIVE = 2;    // this app shell; the feed's minNative asks for a newer APK when the Java side changes
+  static final int NATIVE = 3;    // this app shell; the feed's minNative asks for a newer APK when the Java side changes
   static final String FEED = "https://raw.githubusercontent.com/paimaxx/blindspot/main/update/latest.json";
-  static final String[] OPENABLE = { "https://github.com/paimaxx/", "https://raw.githubusercontent.com/paimaxx/", "https://paimaxx.github.io/" };
+  static final String[] OPENABLE = { "https://github.com/paimaxx/", "https://raw.githubusercontent.com/paimaxx/", "https://paimaxx.github.io/",
+    "https://play.google.com/store/apps/details?id=" };
+  // The Play Store build (com.paimaxx.blindspot) may not install APKs itself: a new app version comes from Play.
+  boolean fromPlay() { return "com.paimaxx.blindspot".equals(getPackageName()); }
+  String storeUrl() { return "https://play.google.com/store/apps/details?id=" + getPackageName(); }
   WebView web;
   Updater up;
   volatile Updater.Found found;          // a downloaded update waiting for "Open it", or a new APK to get
@@ -85,7 +92,22 @@ public class MainActivity extends Activity {
         return !HOST.equals(r.getUrl().getHost());     // stay inside the game
       }
     });
-    setContentView(web);
+    // Android 15+ draws apps edge to edge: keep the game clear of a camera notch or punch-hole.
+    FrameLayout box = new FrameLayout(this);
+    box.setBackgroundColor(bg);
+    box.addView(web);
+    box.setOnApplyWindowInsetsListener((v, ins) -> {
+      if (Build.VERSION.SDK_INT >= 28) {
+        DisplayCutout c = ins.getDisplayCutout();
+        if (c != null) v.setPadding(c.getSafeInsetLeft(), c.getSafeInsetTop(), c.getSafeInsetRight(), c.getSafeInsetBottom());
+        else v.setPadding(0, 0, 0, 0);
+      }
+      return ins;
+    });
+    setContentView(box);
+    // Android 13+ back gestures (from Android 16 onBackPressed is no longer called)
+    if (Build.VERSION.SDK_INT >= 33)
+      getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> handleBack(() -> moveTaskToBack(true)));
     immersive();
     load();
     checkSoon(5000);
@@ -124,7 +146,7 @@ public class MainActivity extends Activity {
   String foundJson() {
     Updater.Found f = found;
     if (f == null) return "";
-    try { return new JSONObject().put("version", f.version).put("notes", f.notes).put("needsApp", f.needsApp).put("apk", f.apkUrl).toString(); }
+    try { return new JSONObject().put("version", f.version).put("notes", f.notes).put("needsApp", f.needsApp).put("apk", fromPlay() ? storeUrl() : f.apkUrl).toString(); }
     catch (Exception e) { return ""; }
   }
   void tellGame() { String j = foundJson(); if (!j.isEmpty()) web.evaluateJavascript("window.BS_UPDATE && BS_UPDATE(" + j + ")", null); }
@@ -169,7 +191,14 @@ public class MainActivity extends Activity {
     }
     @JavascriptInterface public void openUrl(final String url) {
       for (String ok : OPENABLE) if (url != null && url.startsWith(ok)) {
-        ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception e) { /* no browser */ } });
+        ui.post(() -> {
+          try {   // a Play link opens the Play Store app when there is one
+            if (url.startsWith("https://play.google.com/")) {
+              try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + getPackageName()))); return; } catch (Exception e) { /* no Play app */ }
+            }
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+          } catch (Exception e) { /* no browser */ }
+        });
         return;
       }
     }
@@ -186,7 +215,8 @@ public class MainActivity extends Activity {
   // button it presses it; mid-bag or mid-pie it takes a second press within 2 s, so a stray thumb can't end a run.
   long lastBack = 0;
   @SuppressWarnings("deprecation")
-  @Override public void onBackPressed() {
+  @Override public void onBackPressed() { handleBack(() -> super.onBackPressed()); }   // Android 7 to 12
+  void handleBack(Runnable exit) {
     web.evaluateJavascript("window.BS_BACK ? BS_BACK() : 'exit'", r -> {
       String a = r == null ? "" : r.replace("\"", "");
       if (a.equals("done")) return;
@@ -194,7 +224,7 @@ public class MainActivity extends Activity {
         long now = System.currentTimeMillis();
         if (now - lastBack > 2000) { lastBack = now; Toast.makeText(this, "Press back again to quit", Toast.LENGTH_SHORT).show(); return; }
       }
-      super.onBackPressed();
+      exit.run();
     });
   }
   @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) immersive(); }
