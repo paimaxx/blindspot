@@ -1,9 +1,9 @@
 {
- "version": 7,
- "notes": "Gala's kitchen radio, your name on the bakery, and updates that arrive by themselves.",
+ "version": 8,
+ "notes": "The bag now fits neatly above the menu on every phone shape.",
  "minNative": 1,
  "apk": "https://github.com/paimaxx/blindspot/raw/main/download/BlindSpot.apk",
- "base": "https://raw.githubusercontent.com/paimaxx/blindspot/99e09e546a2dd2227b2cda164797b67cd726359a/",
+ "base": "https://raw.githubusercontent.com/paimaxx/blindspot/225e1ed6603a49579c529f1f732500b94e39a7a8/",
  "files": {
   "index.html": [
    "9cb5eba9edbde9a3b9c44e53a28748f004465663bed65d62ef17b4423cd49f27",
@@ -14,16 +14,16 @@
    519
   ],
   "version.json": [
-   "30790867f3d4c029382e99fdbf4e5fab6b7b3c7565899a56d2d204c82d128c3e",
-   115
+   "14e4053e6b2e1f9982454f4e28515caad5c4da5cf2eae09c7f61f1061bfa8559",
+   90
   ],
   "js/bakery.js": [
    "4b97f0c13de1e1106db1c17b2a9378c678bae0e40f9d6af4ab1850659b661a7b",
    34031
   ],
   "js/game.js": [
-   "43732cb638c7012315b629a974a54d07e75e79465ff6a6c55e4d2a578a16ddb0",
-   42622
+   "2147f04d7eb51e87410216718aff4938b4cb2fa59477740ca95cf77ff0a73e85",
+   43051
   ],
   "js/juice.js": [
    "9cbea7f8458ab458024e0e38c58961d7a4dd960c6188b4aef0b19955b051207c",
