@@ -211,7 +211,7 @@ own icon, opens full screen and works offline. The game says this once, in the m
 Taptic Engine haptics for the game's vibrations, the iPhone share sheet, music that follows the silent switch and plays
 over your own music. Bundle id `com.paimaxx.blindspot`, iPhone, portrait, iOS 16.4+.
 
-**Put it on your iPhone with a free Apple ID (needs a Mac with Xcode 16 or later):**
+**Put it on your iPhone with a free Apple ID (needs a Mac with Xcode 26 or later):**
 1. Xcode → Settings → Accounts → **+** → Apple ID: sign in. That makes a free "Personal Team".
 2. Open `ios/BlindSpot.xcodeproj`. Click **BlindSpot** (blue icon, top left) → target **BlindSpot** → **Signing &
    Capabilities** → Team: your Personal Team. If Xcode says the bundle id is taken, change it (e.g.
@@ -227,6 +227,11 @@ The build copies the game from the top of this repo into the app (build phase "C
 the game for web, Android and iPhone. Game updates published with `tools/publish-update.sh` reach the iPhone app too.
 When the Swift side changes in a way the game needs, bump `GameViewController.native` and `"minNativeIOS"` in
 `version.json` (Android's `minNative` is separate).
+
+**App Store:** listing, privacy answers, age rating, review notes, screenshots and the release checklist are in
+`store/APPSTORE.md`. `.github/workflows/ios-release.yml` builds with Xcode 26 and uploads to App Store Connect from
+GitHub's Macs (no Mac needed). The App Store build doesn't take over-the-air updates (`BSOverTheAirUpdates` in
+`ios/Info.plist`, guideline 2.5.2); set it to YES for your own Xcode installs.
 
 **CI:** `.github/workflows/ios.yml` runs on GitHub's Macs at each push that touches the app or the game: the updater
 tests (local server and the live feed), an unsigned build, and a launch in the iPhone simulator that must reach the

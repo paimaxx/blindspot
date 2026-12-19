@@ -1,0 +1,87 @@
+# Builds the App Store version of the iPhone app on GitHub's Macs and uploads it to App Store Connect (TestFlight),
+# so no Mac is needed. It runs only when started by hand: Actions -> "iPhone release" -> Run workflow.
+#
+# One-time setup (see store/APPSTORE.md, "Upload without a Mac"):
+#   1. Apple Developer Program membership, and the app created in App Store Connect with bundle id com.paimaxx.blindspot.
+#   2. App Store Connect -> Users and Access -> Integrations -> App Store Connect API -> Team Keys -> "+",
+#      access "Admin" (needed so Xcode can make the distribution certificate). Download the .p8 file (only once!).
+#   3. In this repo: Settings -> Secrets and variables -> Actions -> New repository secret, four times:
+#        ASC_KEY_ID      the key's Key ID
+#        ASC_ISSUER_ID   the Issuer ID shown above the keys
+#        ASC_KEY_P8      the whole text of the .p8 file
+#        APPLE_TEAM_ID   your Team ID (developer.apple.com -> Account -> Membership details)
+name: iPhone release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version shown on the App Store (e.g. 1.0)'
+        required: true
+        default: '1.0'
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secrets are set
+        run: |
+          for v in KEY_ID ISSUER TEAM; do [ -n "${!v}" ] || { echo "::error title=Setup::secret for $v is missing (see the top of this file)"; exit 1; }; done
+          [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "::error title=Version::'$VERSION' is not like 1.0 or 1.0.1"; exit 1; }
+
+      - name: Use Xcode 26 (required for App Store uploads)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          [ -n "$X" ] || { echo "::error title=Xcode::no Xcode 26 on this runner"; exit 1; }
+          sudo xcode-select -s "$X" && xcodebuild -version
+
+      - name: API key
+        env:
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ -n "$P8" ] || { echo "::error title=Setup::ASC_KEY_P8 is missing"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/keys" && printf '%s\n' "$P8" > "$RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8"
+          echo "AUTH=-allowProvisioningUpdates -authenticationKeyPath $RUNNER_TEMP/keys/AuthKey_$KEY_ID.p8 -authenticationKeyID $KEY_ID -authenticationKeyIssuerID $ISSUER" >> "$GITHUB_ENV"
+
+      - name: Archive (Release, signed by Xcode with your team)
+        run: |
+          set -o pipefail
+          BUILD=$(( 100 + ${{ github.run_number }} ))
+          echo "Blind Spot $VERSION ($BUILD)"
+          xcodebuild archive -project ios/BlindSpot.xcodeproj -scheme BlindSpot -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/BlindSpot.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
+            $AUTH 2>&1 | tee "$RUNNER_TEMP/archive.txt" | grep -E "error:|ARCHIVE|Blind Spot game" || true
+          grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive.txt" || { grep -E "error:" "$RUNNER_TEMP/archive.txt" | head -20 | while read -r l; do echo "::error title=Archive::$l"; done; exit 1; }
+
+      - name: Upload to App Store Connect
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyLists-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/BlindSpot.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" $AUTH 2>&1 | tee "$RUNNER_TEMP/export.txt" | grep -E "error:|EXPORT|Upload|upload" || true
+          grep -q "EXPORT SUCCEEDED" "$RUNNER_TEMP/export.txt" || { grep -E "error:" "$RUNNER_TEMP/export.txt" | head -20 | while read -r l; do echo "::error title=Upload::$l"; done; exit 1; }
+          echo "::notice title=Uploaded::Blind Spot $VERSION is processing in App Store Connect; it shows in TestFlight in 10-30 minutes."
+
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

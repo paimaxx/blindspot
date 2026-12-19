@@ -14,8 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Use Xcode 26 (App Store Connect only takes builds made with Xcode 26 or later)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; else echo "::warning title=Xcode::no Xcode 26 on this runner"; fi
+
       - name: Toolchain
-        run: xcodebuild -version && swift --version && plutil -lint ios/Info.plist ios/BlindSpot.xcodeproj/project.pbxproj
+        run: xcodebuild -version && swift --version && plutil -lint ios/Info.plist ios/BlindSpot/PrivacyInfo.xcprivacy ios/BlindSpot.xcodeproj/project.pbxproj
 
       - name: Update engine tests
         run: |

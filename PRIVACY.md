@@ -1,26 +1,22 @@
 # Blind Spot: privacy policy
 
-_Last updated: 12 December 2026_
+The published copy, linked from the game and both stores, is [`privacy.html`](privacy.html)
+(https://paimaxx.github.io/blindspot/privacy.html once GitHub Pages is on). Keep the two in step.
 
-Blind Spot is a counting game. It has no accounts, no ads, no analytics and no trackers.
+_Last updated: 19 December 2026_
 
-**What stays on your phone.** The name you type in, your stars, streak, points, bakery coins and settings are
-saved only on your device, in the app's own storage. They are never sent anywhere. Uninstalling the app or clearing
-its data deletes them.
+Blind Spot is a counting game made by Paimaxx Productions LLC. It has no accounts, no ads, no analytics and no
+trackers. **We collect no personal data.** This covers the iPhone app, the Android app and the web version.
 
-**What the app downloads.** A few minutes after it starts, the app asks GitHub
-(`raw.githubusercontent.com`) whether a newer version of the game is available and, if one is, downloads the
-changed game files. That request contains no information about you or your progress. Like any web server,
-GitHub can see the IP address the request comes from; see GitHub's privacy statement for how GitHub handles it.
-
-**Sharing.** If you tap "Share result", your phone's own share sheet opens with a short text such as
-"Blind Spot 3/3 ★ · Maya". Nothing is sent unless you pick an app and send it yourself.
-
-**Permissions.** The app uses the internet (for updates), vibration (for haptics) and keeps the screen awake while
-you play. It does not ask for your location, contacts, camera, microphone or files.
-
-**Children.** The game collects no personal data from anyone, of any age.
-
-**Changes.** If this policy changes, the new version will be posted at this address with a new date.
-
-**Contact.** Use the developer contact email on the game's Google Play page.
+- **What stays on your device.** Your name, stars, streaks, points, bakery coins and settings are saved only on your
+  device, in the game's own storage, and never sent anywhere.
+- **Deleting your data.** Deleting the app (or clearing its storage or the site's data) deletes all of it. We hold no copy.
+- **What the app downloads.** Some versions ask GitHub (`raw.githubusercontent.com`) for newer game files. The request
+  carries nothing about you; GitHub can see the IP address, as any web server can. App Store copies update through the App Store.
+- **Purchases.** Handled entirely by Apple or Google; we never see payment details.
+- **Sharing.** "Share result" opens your own share sheet; nothing is sent unless you send it.
+- **Permissions.** Internet (updates), vibration/haptics, screen kept awake. No location, contacts, photos, camera, microphone or files.
+- **Third parties.** None: no advertising, analytics or tracking code.
+- **Children.** No personal data is collected from anyone, of any age.
+- **Changes.** Posted at the same address with a new date.
+- **Contact.** CONTACT_EMAIL

@@ -19,5 +19,8 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Over-the-air game updates from the feed: NO for the App Store (guideline 2.5.2), YES for your own Xcode installs -->
+	<key>BSOverTheAirUpdates</key>
+	<false/>
 </dict>
 </plist>

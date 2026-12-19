@@ -8,7 +8,11 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
   static let scheme = "blindspot", start = URL(string: "blindspot://game/index.html")!
   static let native = 1          // this app shell; the feed's minNativeIOS asks for a newer app when the Swift side changes
   static let feed = "https://raw.githubusercontent.com/paimaxx/blindspot/main/update/latest.json"
-  static let appPage = "https://github.com/paimaxx/blindspot#iphone"       // where a new app version is (App Store link later)
+  static let appPage = "https://apps.apple.com/"                           // where a new app version is (set the app's own App Store link once it has one)
+  /// Over-the-air game updates (the feed). Off in the App Store build: App Review guideline 2.5.2 doesn't allow an app to
+  /// download code that changes its features, so store players get new bags through App Store updates instead.
+  /// Set BSOverTheAirUpdates to YES in Info.plist for a build you install yourself with Xcode.
+  static let otaUpdates = (Bundle.main.object(forInfoDictionaryKey: "BSOverTheAirUpdates") as? Bool) ?? false
   static let openable = ["https://github.com/paimaxx/", "https://paimaxx.github.io/", "https://apps.apple.com/"]
 
   let up: Updater = {
@@ -51,7 +55,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     nc.addObserver(self, selector: #selector(foreground), name: UIApplication.willEnterForegroundNotification, object: nil)
     UIApplication.shared.isIdleTimerDisabled = true          // the screen stays on while playing
     load()
-    checkSoon(5)
+    if Self.otaUpdates { checkSoon(5) }
   }
 
   // The bridge, injected before the game's own scripts. update() and version() must answer at once (the game calls
@@ -179,7 +183,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
   }
   @objc func foreground() {
     web.evaluateJavaScript("window.BS_PAUSE && BS_PAUSE(false)")
-    if let l = lastCheck, Date().timeIntervalSince(l) > 2 * 3600 { checkSoon(1.5) }
+    if Self.otaUpdates, let l = lastCheck, Date().timeIntervalSince(l) > 2 * 3600 { checkSoon(1.5) }
   }
 }
 

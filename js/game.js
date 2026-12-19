@@ -306,6 +306,13 @@ function updCard() {
     if (upd.needsApp) BlindSpotApp.openUrl(upd.apk); else { toast('Unpacking the delivery…'); BlindSpotApp.applyUpdate(); }
   };
 }
+// the privacy policy and help pages live on the game's website (the stores link there too)
+const SITE = 'https://paimaxx.github.io/blindspot/';
+function openPage(page) {
+  sfx.key();
+  if (window.BlindSpotApp && BlindSpotApp.openUrl) BlindSpotApp.openUrl(SITE + page);
+  else window.open(page, '_blank', 'noopener');
+}
 const refit = () => { if (bag) frame(); };       // a card above the menu moves the free space: re-place the bag
 // iPhone Safari has no install button: say once how to put the game on the Home Screen (full screen, offline)
 const IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -363,9 +370,12 @@ $('#how').addEventListener('click', () => {
   <p class="lede">Nothing is impossible. Everything you will be asked about was in plain view.</p>
   <p class="lede">Every bag fills your basket. Every 3 bags it's Pie Night: slice, top and bake a pie to earn coins and build Gala's Bakery. Careful: a tomato you counted ends up in the pie.</p>
   <button class="cta" id="back">Got it</button>
-  <p class="rules-foot">${prof.name ? `Playing as <b>${esc(prof.name)}</b> · ` : ''}<button class="link" id="rename">${prof.name ? 'Change name' : 'Add your name'}</button><span id="ver"></span></p>`, 'sheet title-sheet');
+  <p class="rules-foot">${prof.name ? `Playing as <b>${esc(prof.name)}</b> · ` : ''}<button class="link" id="rename">${prof.name ? 'Change name' : 'Add your name'}</button><span id="ver"></span></p>
+  <p class="rules-foot"><button class="link" id="privacy">Privacy</button> · <button class="link" id="support">Help &amp; contact</button></p>`, 'sheet title-sheet');
   $('#back').onclick = showTitle;
   $('#rename').onclick = () => askName(false);
+  $('#privacy').onclick = () => openPage('privacy.html');
+  $('#support').onclick = () => openPage('support.html');
   fetch('version.json').then(r => r.json()).then(v => { $('#ver').textContent = ` · v${v.version}`; }).catch(() => {});
 });
 $('#mute').addEventListener('click', () => {
