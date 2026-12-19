@@ -7,3 +7,4 @@ node_modules/
 android/out/
 android/upload-key.properties
 android/bundletool*.jar
+android/build-deps/

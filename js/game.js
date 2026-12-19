@@ -8,6 +8,7 @@ import { sfx, unlock, setMuted, isMuted, buzz, audio } from './sfx.js';
 import * as J from './juice.js';
 import * as Bk from './bakery.js';
 import * as M from './music.js';
+import * as Shop from './shop.js';
 
 {
 const $ = s => document.querySelector(s);
@@ -339,9 +340,9 @@ function showTitle() {
   mode = 'none'; wrap.style.visibility = ''; body.className = 'title'; M.mood('menu');
   const r = results(), nx = nextLevel();
   $('#levels').innerHTML = LEVELS.map((_, i) => {
-    const k = 'L' + (i + 1), res = r[k], locked = i + 1 > nx;
+    const k = 'L' + (i + 1), res = r[k], locked = i + 1 > nx, paid = !Shop.canPlay(k);
     const st = prof.stars[k] || 0;
-    return `<button class="lv ${res ? (res.ok ? 'ok' : 'no') : ''} ${locked ? 'locked' : ''} ${!res && i + 1 === nx ? 'next' : ''}" data-k="${k}" aria-label="Bag ${i + 1}${res ? `, ${st} stars` : locked ? ', locked' : ''}">${i + 1}${res ? `<i class="mini">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</i>` : ''}</button>`;
+    return `<button class="lv ${res ? (res.ok ? 'ok' : 'no') : ''} ${locked ? 'locked' : ''} ${paid ? 'paid' : ''} ${!res && i + 1 === nx ? 'next' : ''}" data-k="${k}" aria-label="Bag ${i + 1}${res ? `, ${st} stars` : locked ? ', locked' : ''}${paid ? ', in the Full Basket' : ''}">${i + 1}${res ? `<i class="mini">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</i>` : ''}</button>`;
   }).join('');
   const rk = J.rankOf(prof.xp);
   $('#tagline').textContent = greet();
@@ -350,7 +351,7 @@ function showTitle() {
   $('#play').textContent = done >= NLEV ? 'See your score' : done ? `Play bag ${nx}` : 'Play';
   if ($('#me-name')) $('#me-name').onclick = () => { unlock(); sfx.key(); askName(false); };
   $('#bakery').innerHTML = Bk.card();
-  updCard(); arrived();
+  updCard(); arrived(); Shop.refresh();
   if (window.BlindSpotApp && BlindSpotApp.booted) BlindSpotApp.booted();      // tells the app's update watchdog all is well
   $('#bk-card').onclick = () => { unlock(); sfx.key(); Bk.pieReady() ? Bk.pieNight(showTitle) : Bk.openBakery(showTitle); };
   const dres = r[todayKey()];
@@ -409,6 +410,7 @@ function labelFor(key) {
 }
 let current = null;
 function brief(key) {
+  if (!Shop.canPlay(key)) { fullBasket(key); return; }
   mode = 'none'; clearBag(); frameFit = 1.25; wrap.style.visibility = ''; M.mood('brief');
   setSheet(`<div class="brief-top"><div><p class="eyebrow">${esc(labelFor(key))}</p>
     <h2 class="sheet-title">Count the apples.</h2><p class="lede" id="lede">One look.</p></div>
@@ -425,6 +427,42 @@ function brief(key) {
     const b = $('#ready'); b.disabled = false; b.textContent = "I'm ready"; b.onclick = countdown; b.focus({ preventScroll: true });
   }, 40);
 }
+
+// ------------------------------------------------------------------ the Full Basket (js/shop.js): bags 6+ are one purchase
+let shopOff = null;
+function fullBasket(key) {
+  mode = 'none'; clearBag(); wrap.style.visibility = ''; M.mood('menu');
+  const n = +key.slice(1);
+  const draw = () => {
+    if (Shop.canPlay(key)) { if (shopOff) shopOff(); shopOff = null; toast('Unlocked. Enjoy the full basket!'); confettiSoon(); brief(key); return; }
+    const s = Shop.state(), busy = s === 'buying', pr = Shop.price();
+    const note = s === 'pending' ? 'Your purchase is waiting for approval. The bags open as soon as it goes through.'
+      : s === 'failed' ? "The store couldn't finish that. Nothing was charged; try again in a moment."
+      : s === 'restored-none' ? 'No earlier purchase was found for this store account.'
+      : s === 'unavailable' ? "The store isn't reachable right now. Check your connection and try again." : '';
+    const links = [Shop.STORE_LINKS.ios && `<button class="ghost-btn" data-go="${esc(Shop.STORE_LINKS.ios)}">App Store</button>`,
+      Shop.STORE_LINKS.android && `<button class="ghost-btn" data-go="${esc(Shop.STORE_LINKS.android)}">Google Play</button>`].filter(Boolean).join('');
+    setSheet(`<p class="eyebrow">Gala's Full Basket</p>
+      <h2 class="sheet-title">${n === Shop.FREE_BAGS + 1 ? 'You made it through the free bags.' : `Bag ${n} is in the Full Basket.`}</h2>
+      <p class="lede">Unlock bags ${Shop.FREE_BAGS + 1} to ${NLEV}, every bag added later and the rest of Gala's tricks. One payment, yours for good. No ads, ever.</p>
+      <p class="lede">The Daily Bag stays free for everyone.</p>
+      ${note ? `<p class="lede"><b>${esc(note)}</b></p>` : ''}
+      ${Shop.canBuy()
+        ? `<button class="cta" id="fb-buy" ${busy ? 'disabled' : ''}>${busy ? 'Opening the store…' : pr ? `Unlock for ${esc(pr)}` : 'Unlock the Full Basket'}</button>
+           <button class="ghost-btn" id="fb-restore" ${busy ? 'disabled' : ''}>Restore purchase</button>`
+        : `<p class="lede">The Full Basket is in the Blind Spot app.</p>${links}`}
+      <button class="ghost-btn" id="fb-back">Not now</button>`, 'sheet title-sheet');
+    if ($('#fb-buy')) $('#fb-buy').onclick = () => { unlock(); sfx.key(); Shop.buy(); };
+    if ($('#fb-restore')) $('#fb-restore').onclick = () => { unlock(); sfx.key(); Shop.restore(); };
+    sheet.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => { sfx.key(); window.open(b.dataset.go, '_blank', 'noopener'); }; });
+    $('#fb-back').onclick = () => { if (shopOff) shopOff(); shopOff = null; showTitle(); };
+  };
+  if (shopOff) shopOff();
+  shopOff = Shop.onChange(draw);
+  Shop.refresh();
+  draw();
+}
+const confettiSoon = () => { try { J.rain(); sfx.key(); } catch { /* optional */ } };
 
 // ------------------------------------------------------------------ look
 function countdown() {

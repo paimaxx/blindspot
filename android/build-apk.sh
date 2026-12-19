@@ -18,22 +18,46 @@ rm -rf "$OUT"; mkdir -p "$WWW" "$OUT/gen" "$OUT/classes" "$OUT/dex"
 # 1. the game, minus dev-only files (fonts are self-hosted in fonts/, so it works with no connection)
 cd "$GAME"; cp -r index.html manifest.webmanifest version.json js assets vendor fonts "$WWW/"
 
+# 1p. the Play build sells the Full Basket: Google Play Billing Library + what it needs, from Google's Maven (cached)
+MANIFEST="$A/AndroidManifest.xml"; SRC=("$A/src"); JARS=(); LIBRES=(); LIBPKG=()
+if [ "$FLAVOR" = play ]; then
+  DEPS="$A/build-deps"; mkdir -p "$DEPS"
+  python3 "$A/fetch-deps.py" "$DEPS" "com.android.billingclient:billing:${BILLING_VERSION:-8.3.0}"
+  LIBMF=()
+  while IFS=$'\t' read -r kind path pkg; do
+    [ -n "$kind" ] || continue
+    if [ "$kind" = jar ]; then JARS+=("$path"); continue; fi
+    [ -f "$path/classes.jar" ] && JARS+=("$path/classes.jar")
+    for j in "$path"/libs/*.jar; do [ -f "$j" ] && JARS+=("$j"); done
+    [ -f "$path/AndroidManifest.xml" ] && LIBMF+=("$path/AndroidManifest.xml")
+    if [ -d "$path/res" ] && [ -n "$(ls -A "$path/res")" ]; then
+      "$BT/aapt2" compile --dir "$path/res" -o "$OUT/lib${#LIBRES[@]}.zip"; LIBRES+=("$OUT/lib${#LIBRES[@]}.zip"); LIBPKG+=("$pkg")
+    fi
+  done < "$DEPS/deps.txt"
+  python3 "$A/merge-manifest.py" "$A/AndroidManifest.xml" "$OUT/AndroidManifest.xml" "$PLAY_ID" ${LIBMF[@]+"${LIBMF[@]}"}
+  MANIFEST="$OUT/AndroidManifest.xml"; SRC+=("$A/src-play")
+fi
+CP="$JAR"; for j in ${JARS[@]+"${JARS[@]}"}; do CP="$CP:$j"; done
+
 # 2. resources + manifest + assets -> base apk (the Play bundle wants them in protobuf form, under its own package name)
 "$BT/aapt2" compile --dir "$A/res" -o "$OUT/res.zip"
 if [ "$FLAVOR" = play ]; then LINK=(--proto-format --rename-manifest-package "$PLAY_ID"); else LINK=(); fi
-"$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest "$A/AndroidManifest.xml" -A "$OUT/assets" \
-  --java "$OUT/gen" -0 glb -0 woff2 -0 png -0 jpg "${LINK[@]}" "$OUT/res.zip"
+[ ${#LIBPKG[@]} -gt 0 ] && LINK+=(--extra-packages "$(IFS=:; echo "${LIBPKG[*]}")")
+"$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest "$MANIFEST" -A "$OUT/assets" \
+  --java "$OUT/gen" -0 glb -0 woff2 -0 png -0 jpg ${LINK[@]+"${LINK[@]}"} ${LIBRES[@]+"${LIBRES[@]}"} "$OUT/res.zip"
 
-# 3. code -> dex
-javac -nowarn -source 11 -target 11 -cp "$JAR" -d "$OUT/classes" $(find "$A/src" "$OUT/gen" -name '*.java') 2>&1 \
-  | grep -v "bootstrap classpath\|^1 warning\|^warning: \[options\]\|^Picked up" || true
-"$BT/d8" --lib "$JAR" --min-api 24 --release --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
+# 3. code -> dex (the Play build adds src-play/ and the billing library's classes)
+javac -nowarn -source 11 -target 11 -cp "$CP" -d "$OUT/classes" $(find "${SRC[@]}" "$OUT/gen" -name '*.java') 2>&1 \
+  | grep -v "bootstrap classpath\|^1 warning\|^warning: \[options\]\|^Picked up\|^Note: " || true
+[ -f "$OUT/classes/app/blindspot/game/MainActivity.class" ] || { echo "javac failed"; exit 1; }
+if [ "$FLAVOR" = play ] && [ ! -f "$OUT/classes/app/blindspot/game/PlayStore.class" ]; then echo "javac failed (PlayStore)"; exit 1; fi
+"$BT/d8" --lib "$JAR" --min-api 24 --release --output "$OUT/dex" $(find "$OUT/classes" -name '*.class') ${JARS[@]+"${JARS[@]}"}
 
 if [ "$FLAVOR" = play ]; then
   # 4p. module layout -> app bundle -> signed with the upload key (Google re-signs it with the app signing key it keeps)
   BUNDLETOOL="${BUNDLETOOL:-java -jar $A/bundletool-all.jar}"
   M="$OUT/module"; mkdir -p "$M/manifest" "$M/dex"; (cd "$M" && unzip -q "$OUT/base.apk")
-  mv "$M/AndroidManifest.xml" "$M/manifest/"; cp "$OUT/dex/classes.dex" "$M/dex/"
+  mv "$M/AndroidManifest.xml" "$M/manifest/"; cp "$OUT"/dex/classes*.dex "$M/dex/"
   (cd "$M" && zip -q -r -D "$OUT/base.zip" .)
   echo '{"compression":{"uncompressedGlob":["assets/**/*.glb","assets/**/*.woff2","assets/**/*.png","assets/**/*.jpg"]}}' > "$OUT/config.json"
   mkdir -p "$A/out"; rm -f "$A/out/BlindSpot-play.aab"
@@ -51,7 +75,7 @@ if [ "$FLAVOR" = play ]; then
   jarsigner -verify "$A/out/BlindSpot-play.aab" 2>&1 | grep -v "^Picked up" | head -1
   rm -rf "$OUT"; ls -la "$A/out/BlindSpot-play.aab"; exit 0
 fi
-cp "$OUT/base.apk" "$OUT/unsigned.apk"; (cd "$OUT/dex" && zip -q -j "$OUT/unsigned.apk" classes.dex)
+cp "$OUT/base.apk" "$OUT/unsigned.apk"; (cd "$OUT/dex" && zip -q -j "$OUT/unsigned.apk" classes*.dex)
 
 # 4. align + sign. Keep blindspot-release.keystore: every update must be signed with the same key to install over the old one.
 KS="$A/blindspot-release.keystore"

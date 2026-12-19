@@ -20,6 +20,7 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     return Updater(root: support.appendingPathComponent("updates"),
                    bundled: Bundle.main.resourceURL!.appendingPathComponent("www"), nativeVersion: GameViewController.native)
   }()
+  let shop = Shop()                    // the Full Basket in-app purchase (StoreKit)
   var web: WKWebView!
   var found: Updater.Found?            // a downloaded update waiting for "Open it", or a new app to get
   var booted = false                   // the game reached its title screen this load
@@ -54,6 +55,8 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     nc.addObserver(self, selector: #selector(background), name: UIApplication.didEnterBackgroundNotification, object: nil)
     nc.addObserver(self, selector: #selector(foreground), name: UIApplication.willEnterForegroundNotification, object: nil)
     UIApplication.shared.isIdleTimerDisabled = true          // the screen stays on while playing
+    shop.send = { [weak self] st in self?.tellStore(st) }
+    shop.start()
     load()
     if Self.otaUpdates { checkSoon(5) }
   }
@@ -72,7 +75,11 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
         version: function () { return window.__bsVersion; },
         applyUpdate: function () { post({ op: 'apply' }); },
         openUrl: function (u) { post({ op: 'open', url: String(u) }); },
-        share: function (t) { post({ op: 'share', text: String(t) }); }
+        share: function (t) { post({ op: 'share', text: String(t) }); },
+        canBuy: function () { return true; },
+        storeRefresh: function () { post({ op: 'storeRefresh' }); },
+        buy: function () { post({ op: 'buy' }); },
+        restore: function () { post({ op: 'restore' }); }
       };
       // script errors reach the Xcode console (and the CI check) instead of vanishing
       window.addEventListener('error', function (e) { post({ op: 'log', msg: 'JS error: ' + e.message + ' @ ' + e.filename + ':' + e.lineno }); });
@@ -123,6 +130,11 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
     guard let d = try? JSONSerialization.data(withJSONObject: o), let s = String(data: d, encoding: .utf8) else { return "" }
     return s
   }
+  // The store's answer for the game (js/shop.js reads it in window.BS_STORE)
+  func tellStore(_ st: [String: Any]) {
+    guard let d = try? JSONSerialization.data(withJSONObject: st), let j = String(data: d, encoding: .utf8) else { return }
+    web.evaluateJavaScript("window.BS_STORE && BS_STORE(\(j));")
+  }
   func tellGame() {
     let j = foundJson()
     if j.isEmpty { return }
@@ -150,6 +162,12 @@ final class GameViewController: UIViewController, WKScriptMessageHandler, WKNavi
       a.popoverPresentationController?.sourceView = view            // iPad
       a.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 120, width: 1, height: 1)
       present(a, animated: true)
+    case "storeRefresh":
+      Task { await shop.refresh() }
+    case "buy":
+      Task { await shop.buy() }
+    case "restore":
+      Task { await shop.restore() }
     case "buzz":
       buzz(((m["p"] as? [Any]) ?? []).compactMap { ($0 as? NSNumber)?.doubleValue })
     case "log":

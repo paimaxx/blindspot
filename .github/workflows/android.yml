@@ -1,0 +1,33 @@
+# Builds both Android apps at every push that touches them: the sideload APK and the Google Play bundle with the
+# Full Basket purchase (Play Billing). A check only: it signs with throwaway keys and keeps nothing.
+# (Never upload a bundle from here to Play: its throwaway key would become your upload key.)
+name: Android app
+on:
+  push:
+    paths: [ 'android/**', 'js/**', 'index.html', 'version.json', '.github/workflows/android.yml' ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Android SDK pieces
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platforms;android-36" > /dev/null
+          URL=$(curl -sL https://api.github.com/repos/google/bundletool/releases/latest | python3 -c "import json,sys; print([a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if a['name'].endswith('.jar')][0])")
+          curl -sL -o /tmp/bundletool.jar "$URL" && echo "bundletool: $URL"
+      - name: Sideload APK
+        run: ANDROID_SDK="$ANDROID_HOME" ./android/build-apk.sh
+      - name: Play bundle (with the Full Basket purchase)
+        run: |
+          ANDROID_SDK="$ANDROID_HOME" BUNDLETOOL="java -jar /tmp/bundletool.jar" ./android/build-apk.sh play
+          echo "--- libraries"; cat android/build-deps/deps.txt
+          java -jar /tmp/bundletool.jar dump manifest --bundle android/out/BlindSpot-play.aab | tee /tmp/manifest.xml
+          grep -q 'com.android.vending.BILLING' /tmp/manifest.xml || { echo "::error title=Manifest::billing permission missing"; exit 1; }
+          grep -q 'ProxyBillingActivity' /tmp/manifest.xml || { echo "::error title=Manifest::billing activity missing"; exit 1; }
+          echo "::notice title=Play bundle::$(ls -la android/out/BlindSpot-play.aab | awk '{print $5}') bytes, billing $(grep -o 'billingclient.version[^/]*' /tmp/manifest.xml | head -1)"

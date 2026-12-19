@@ -140,6 +140,7 @@ body.title #title{display:flex}
 .lv{flex:none;scroll-snap-align:start;width:58px;height:42px;border-radius:50%;background:var(--paper);color:var(--ink);font:800 15px/1 Unbounded,sans-serif;display:grid;place-items:center;position:relative}
 .lv.ok{background:var(--leaf);color:#fff}.lv.no{background:var(--red);color:#fff}
 .lv.locked{background:#ffffff14;color:#ffffff55;pointer-events:none}
+.lv.paid::after{content:'';position:absolute;top:-3px;right:-2px;width:14px;height:14px;border-radius:50%;background:#f2b53a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='4' y='7' width='8' height='6' rx='1' fill='%23120c0a'/%3E%3Cpath d='M6 7V5.5a2 2 0 0 1 4 0V7' stroke='%23120c0a' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") center/10px no-repeat}
 .lv.next{outline:3px solid var(--gold)}
 .menu .row2 .ghost-btn{border-color:#f4ecdf55;color:var(--cream);margin:0}
 .daily-note{font-size:13px;color:#e8d9c9;text-align:center;margin:8px 0 0}

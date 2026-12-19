@@ -45,6 +45,16 @@ public class MainActivity extends Activity {
   // The Play Store build (com.paimaxx.blindspot) may not install APKs itself: a new app version comes from Play.
   boolean fromPlay() { return "com.paimaxx.blindspot".equals(getPackageName()); }
   String storeUrl() { return "https://play.google.com/store/apps/details?id=" + getPackageName(); }
+  /** The Full Basket purchase. Only the Google Play build has one (PlayStore, compiled from android/src-play). */
+  interface Store { void refresh(String state); void buy(); void restore(); }
+  Store store;
+  Store makeStore() {
+    if (!fromPlay()) return null;
+    try { return (Store) Class.forName("app.blindspot.game.PlayStore").getConstructor(MainActivity.class).newInstance(this); }
+    catch (Throwable t) { return null; }   // a Play build without billing compiled in: the game treats it like the web
+  }
+  /** The store's answer for the game (js/shop.js reads it in window.BS_STORE). */
+  void storeState(JSONObject st) { final String j = st.toString(); ui.post(() -> web.evaluateJavascript("window.BS_STORE && BS_STORE(" + j + ")", null)); }
   WebView web;
   Updater up;
   volatile Updater.Found found;          // a downloaded update waiting for "Open it", or a new APK to get
@@ -109,6 +119,7 @@ public class MainActivity extends Activity {
     if (Build.VERSION.SDK_INT >= 33)
       getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> handleBack(() -> moveTaskToBack(true)));
     immersive();
+    store = makeStore();
     load();
     checkSoon(5000);
   }
@@ -202,6 +213,14 @@ public class MainActivity extends Activity {
         return;
       }
     }
+    // The Full Basket (js/shop.js). The sideload APK can't sell: it tells the game so, and the game shows the store links.
+    @JavascriptInterface public boolean canBuy() { return store != null; }
+    @JavascriptInterface public void storeRefresh(String id) {
+      if (store == null) { try { storeState(new JSONObject().put("available", false)); } catch (Exception e) { /* no */ } return; }
+      ui.post(() -> store.refresh("ready"));
+    }
+    @JavascriptInterface public void buy(String id) { if (store != null) ui.post(() -> store.buy()); }
+    @JavascriptInterface public void restore(String id) { if (store != null) ui.post(() -> store.restore()); }
     // "Share result" on the end-of-bag screen opens the phone's share sheet.
     @JavascriptInterface public void share(final String text) {
       runOnUiThread(() -> {
