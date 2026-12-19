@@ -105,7 +105,7 @@ Set it to YES only for builds you install yourself. Android (Play allows JavaScr
 1. Apple Developer Program (USD 99/year): enroll as an individual, or as Paimaxx Productions LLC with a D-U-N-S number,
    a website on the company's own domain and an email on that domain.
 2. Turn on GitHub Pages (Settings → Pages → `main`, `/ (root)`) so the privacy and support pages are live.
-3. Put the contact email into `privacy.html`, `support.html` and `PRIVACY.md` (replace `CONTACT_EMAIL`).
+3. Contact email on the privacy and help pages: paimaxxproductions@gmail.com (already filled in).
 4. App Store Connect → Apps → **+** → New App: iOS, name above, bundle id `com.paimaxx.blindspot`, SKU `blindspot-ios`.
 5. Agreements, Tax and Banking: accept the Paid Apps agreement and add bank and tax details (needed to sell).
 6. Optional: App Store Small Business Program (15% commission instead of 30%).

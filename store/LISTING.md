@@ -36,7 +36,7 @@ New levels and fixes arrive by themselves.
 ```
 
 **Category:** Game → Puzzle  ·  **Tags:** Brain games, Casual, Offline
-**Contact email:** CONTACT_EMAIL  ·  **Website:** https://paimaxx.github.io/blindspot/support.html
+**Contact email:** paimaxxproductions@gmail.com  ·  **Website:** https://paimaxx.github.io/blindspot/support.html
 **Privacy policy:** https://paimaxx.github.io/blindspot/privacy.html
 
 ## Graphics

@@ -19,4 +19,4 @@ trackers. **We collect no personal data.** This covers the iPhone app, the Andro
 - **Third parties.** None: no advertising, analytics or tracking code.
 - **Children.** No personal data is collected from anyone, of any age.
 - **Changes.** Posted at the same address with a new date.
-- **Contact.** CONTACT_EMAIL
+- **Contact.** paimaxxproductions@gmail.com
