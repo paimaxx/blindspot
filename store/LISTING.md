@@ -30,14 +30,25 @@ MADE TO FEEL GOOD
 • Plays fully offline, in flight mode too
 • Short rounds: one bag takes under a minute
 
+TRY IT FREE
+The Daily Bag and the first 5 bags are free. One purchase unlocks the Full Basket: bags 6 to 15 and every bag added later. No subscription.
+
 NO NONSENSE
-No ads. No accounts. No tracking. Nothing to buy.
+No ads. No accounts. No tracking.
 New levels and fixes arrive by themselves.
 ```
 
 **Category:** Game → Puzzle  ·  **Tags:** Brain games, Casual, Offline
 **Contact email:** paimaxxproductions@gmail.com  ·  **Website:** https://paimaxx.github.io/blindspot/support.html
 **Privacy policy:** https://paimaxx.github.io/blindspot/privacy.html
+
+## In-app product: the Full Basket
+
+Play Console → Monetize with Play → Products → **One-time products** → Create:
+product ID `com.paimaxx.blindspot.fullbasket` (must match `android/src-play/.../PlayStore.java`), name "Full Basket",
+description "Unlock bags 6 to 15 and every bag added later.", price USD 2.99, then **Activate**. Products can only be
+created after a first bundle with the billing permission is uploaded (any testing track). Selling needs a payments
+profile (Setup → Payments profile).
 
 ## Graphics
 | Asset | File |
@@ -51,10 +62,13 @@ New levels and fixes arrive by themselves.
 - **Ads:** No.
 - **App access:** All functions are available without special access.
 - **Content rating (IARC questionnaire):** category "Game"; answer No to violence, fear, sex, language, drugs,
-  gambling (coins are earned in play and can't be bought or cashed out), user interaction/chat, sharing location,
-  and purchases. Expected result: Everyone / PEGI 3.
+  gambling (coins are earned in play and can't be bought or cashed out), user interaction/chat and sharing location;
+  answer Yes to in-app purchases (the Full Basket). Expected result: Everyone / PEGI 3, "In-app purchases".
 - **Target audience:** 13+ for the first release (choosing under-13 adds the Families policy review; the game
   collects nothing, so it can be added later).
-- **Data safety:** "No data collected", "No data shared". The name and progress stay on the device; the update check
-  sends nothing about the user.
+- **Data safety:** the game itself collects nothing: the name and progress stay on the device, and the update check
+  sends nothing about the user. The Play build includes Google's Play Billing Library (for the Full Basket), which
+  brings Google's own diagnostic logging (datatransport). Before submitting, check Google's current guidance on whether
+  that library's data must be declared; if in doubt, declare "App activity → In-app purchase history: collected,
+  not shared, required for app functionality, processed by Google Play".
 - **Government app / Financial features / Health / News:** No.

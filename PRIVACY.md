@@ -13,7 +13,8 @@ trackers. **We collect no personal data.** This covers the iPhone app, the Andro
 - **Deleting your data.** Deleting the app (or clearing its storage or the site's data) deletes all of it. We hold no copy.
 - **What the app downloads.** Some versions ask GitHub (`raw.githubusercontent.com`) for newer game files. The request
   carries nothing about you; GitHub can see the IP address, as any web server can. App Store copies update through the App Store.
-- **Purchases.** Handled entirely by Apple or Google; we never see payment details.
+- **Purchases.** The one optional purchase (the Full Basket) is handled entirely by Apple or Google; we never see payment
+  details or purchase history. On Android, Google's Play Billing Library may send Google diagnostic data about the purchase flow.
 - **Sharing.** "Share result" opens your own share sheet; nothing is sent unless you send it.
 - **Permissions.** Internet (updates), vibration/haptics, screen kept awake. No location, contacts, photos, camera, microphone or files.
 - **Third parties.** None: no advertising, analytics or tracking code.

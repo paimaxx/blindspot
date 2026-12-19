@@ -160,6 +160,22 @@ again. A newer APK always wins over downloaded files.
 `MainActivity.java` to the new number, rebuild the APK, commit it as `download/BlindSpot.apk`, then publish. Older apps
 then show "A new Blind Spot app is out: Get it", which opens the APK download.
 
+## The Full Basket (in-app purchase)
+
+The Daily Bag and bags 1 to 5 are free. One purchase, product id `com.paimaxx.blindspot.fullbasket` (USD 2.99),
+unlocks bags 6 to 15 and every bag added later (`FREE_BAGS` in `js/shop.js`). No ads, no subscription.
+
+- **Game:** `js/shop.js` decides what's playable and shows the Full Basket sheet (Unlock, Restore purchase, Not now).
+  Players who had already passed bag 5 before this existed keep everything.
+- **iPhone:** StoreKit 2 in `ios/BlindSpot/Shop.swift` (a Non-Consumable in App Store Connect).
+- **Google Play:** Play Billing 8.3 in `android/src-play/app/blindspot/game/PlayStore.java`, compiled only into the
+  Play bundle; `build-apk.sh play` fetches the library from Google's Maven (`android/fetch-deps.py`) and merges its
+  manifest (`android/merge-manifest.py`). A one-time product in Play Console.
+- **Web and the sideload APK** can't sell: bags 6+ show links to the stores (`STORE_LINKS` in `js/shop.js`; add the
+  App Store link once the app has one).
+- All three talk through one contract: the game calls `BlindSpotApp.storeRefresh/buy/restore`, the app answers with
+  `window.BS_STORE({available, owned, price, state})`.
+
 ## Android app (`android/`)
 
 `download/BlindSpot.apk` is the whole game inside a small native app: a full-screen WebView that serves the game

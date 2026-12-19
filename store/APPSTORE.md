@@ -44,9 +44,32 @@ MADE TO FEEL GOOD
 • Plays fully offline, in flight mode too
 • Short rounds: one bag takes under a minute
 
+TRY IT FREE
+The Daily Bag and the first 5 bags are free. One purchase unlocks the Full Basket: bags 6 to 15 and every bag added later. No subscription.
+
 NO NONSENSE
 No ads. No accounts. No tracking.
 ```
+
+## In-app purchase: the Full Basket
+
+App Store Connect → your app → Monetization → In-App Purchases → **+**:
+
+| Field | Value |
+|---|---|
+| Type | **Non-Consumable** |
+| Reference name | Full Basket |
+| Product ID | `com.paimaxx.blindspot.fullbasket` (must match `ios/BlindSpot/Shop.swift`) |
+| Price | USD 2.99 (Apple sets the other countries; adjust any you like) |
+| Display name | Full Basket |
+| Description | Unlock bags 6 to 15 and every bag added later. |
+| Review screenshot | the Full Basket sheet (play to bag 6, or open bag 6 from the title) |
+| Review notes | Opens from bag 6 onward. Restore purchase is on the same sheet. |
+
+The first in-app purchase is reviewed together with an app version: add it under "In-App Purchases" on the version
+page before you submit. Selling needs the **Paid Apps agreement** plus bank and tax details (Business → Agreements).
+
+Test it before release: TestFlight builds buy with a free sandbox purchase.
 
 ## App Privacy (nutrition label)
 
@@ -57,7 +80,7 @@ Matches `ios/BlindSpot/PrivacyInfo.xcprivacy` and `privacy.html`.
 
 App Information → Age Rating → Edit. Answer **None / No** to every content question (violence, horror, sexual content,
 language, drugs, alcohol, gambling, contests, medical), and **No** to unrestricted web access, user-generated content,
-messaging/chat, and advertising. Coins are earned in play and can't be bought or cashed out. Expected result: **4+**.
+messaging/chat, and advertising. Coins are earned in play and can't be bought or cashed out (the only purchase is the Full Basket unlock). Expected result: **4+**.
 
 ## Export compliance
 
@@ -71,6 +94,8 @@ The game (Three.js/WebGL) and all its art, sound and levels are bundled in the a
 The native app adds Taptic Engine haptics for the game's feedback, the system share sheet for results,
 an audio session that follows the silent switch, immersive full-screen play and background pause.
 This build does not download or execute any remote code; new content ships through App Store updates.
+In-app purchase "Full Basket" (non-consumable) unlocks bags 6 to 15. To reach it, open bag 6 on the title screen
+(the padlocked bags); the sheet has Unlock and Restore purchase.
 Privacy policy and help: Rules → Privacy / Help & contact.
 ```
 
@@ -110,5 +135,6 @@ Set it to YES only for builds you install yourself. Android (Play allows JavaScr
 5. Agreements, Tax and Banking: accept the Paid Apps agreement and add bank and tax details (needed to sell).
 6. Optional: App Store Small Business Program (15% commission instead of 30%).
 7. Upload a build (above), test it in TestFlight.
-8. Fill in the listing, privacy, age rating, price, screenshots and review notes from this file.
-9. Add for Review → Submit.
+8. Price: Free. Create the Full Basket in-app purchase (above) and add it to the version.
+9. Fill in the listing, privacy, age rating, screenshots and review notes from this file.
+10. Add for Review → Submit.
